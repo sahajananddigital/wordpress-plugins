@@ -9,7 +9,7 @@
   "requires": "6.5",
   "tested": "7.2",
   "requires_php": "8.1",
-  "last_updated": "2026-12-31 15:52:15",
+  "last_updated": "2026-12-31 16:03:20",
   "sections": {
     "description": "Fast, touch-first WordPress & WooCommerce HPOS Restaurant POS and Kitchen Display System (KDS) with Delta KOTs, split payments, and WhatsApp billing.",
     "installation": "<ol><li>Upload the plugin files to the <code>/wp-content/plugins/restroflow-pos</code> directory, or install via GitHub Releases.</li><li>Activate the plugin through the 'Plugins' screen in WordPress.</li></ol>",
