@@ -110,11 +110,12 @@ jobs:
                 [[ "$line" =~ ^# ]] && continue
                 [[ -z "$line" ]] && continue
                 
-                # Trim leading/trailing whitespace
-                pattern=$(echo "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+                # Trim leading/trailing whitespace and slashes (so /dir and dir/ match find -path)
+                pattern=$(echo "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's|^/||' -e 's|/$||')
+                [[ -z "$pattern" ]] && continue
                 
                 # Exclude matching file paths
-                find . -path "./$pattern" -exec rm -rf {} + 2>/dev/null || true
+                find . -path "./$pattern" -prune -exec rm -rf {} + 2>/dev/null || true
               done < "$MONOREPO_PATH/$DIR_PATH/.distignore"
               cd "$MONOREPO_PATH"
             else
