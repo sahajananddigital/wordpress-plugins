@@ -88,12 +88,57 @@ class Sahajanand_Static_Search_Updater {
 		add_filter( 'upgrader_source_selection', array( $this, 'fix_directory_name' ), 10, 4 );
 		add_action( 'upgrader_process_complete', array( $this, 'purge_cache' ), 10, 2 );
 		add_action( 'in_plugin_update_message-' . $this->plugin_slug, array( $this, 'update_message' ), 10, 2 );
+		add_filter( 'plugin_row_meta', array( $this, 'plugin_row_meta' ), 10, 2 );
+		add_action( 'admin_init', array( $this, 'handle_manual_check' ) );
 
 		// Support WordPress 5.8+ Update URI hostname hook.
 		$host = wp_parse_url( $this->update_url, PHP_URL_HOST );
 		if ( $host ) {
 			add_filter( 'update_plugins_' . $host, array( $this, 'filter_update_plugins_host' ), 10, 4 );
 		}
+	}
+
+	/**
+	 * Add a one-click "Check for updates" link on the Plugins screen.
+	 *
+	 * @param array  $links Existing plugin row meta links.
+	 * @param string $file  Plugin basename.
+	 * @return array
+	 */
+	public function plugin_row_meta( $links, $file ) {
+		if ( $file !== $this->plugin_slug || ! current_user_can( 'update_plugins' ) ) {
+			return $links;
+		}
+
+		$check_url = wp_nonce_url(
+			add_query_arg(
+				array(
+					'ssi_check_update' => '1',
+				),
+				admin_url( 'plugins.php' )
+			),
+			'ssi_check_update_nonce'
+		);
+
+		$links[] = '<a href="' . esc_url( $check_url ) . '">' . esc_html__( 'Check for updates', 'sahajanand-static-search' ) . '</a>';
+
+		return $links;
+	}
+
+	/**
+	 * Handle manual "Check for updates" click from the Plugins screen.
+	 */
+	public function handle_manual_check() {
+		if ( empty( $_GET['ssi_check_update'] ) || ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+
+		check_admin_referer( 'ssi_check_update_nonce' );
+
+		delete_transient( $this->cache_key );
+		delete_site_transient( 'update_plugins' );
+		wp_safe_redirect( admin_url( 'update-core.php?force-check=1' ) );
+		exit;
 	}
 
 	/**
@@ -172,16 +217,16 @@ class Sahajanand_Static_Search_Updater {
 			&& ( empty( $remote->requires ) || version_compare( $remote->requires, get_bloginfo( 'version' ), '<=' ) )
 			&& ( empty( $remote->requires_php ) || version_compare( $remote->requires_php, PHP_VERSION, '<=' ) )
 		) {
-			$item              = new stdClass();
-			$item->id          = $this->plugin_slug;
-			$item->slug        = ! empty( $remote->slug ) ? $remote->slug : $this->directory_slug;
-			$item->plugin      = $this->plugin_slug;
-			$item->new_version = $remote->version;
-			$item->url         = ! empty( $remote->homepage ) ? $remote->homepage : ( ! empty( $remote->download_url ) ? $remote->download_url : '' );
-			$item->package     = ! empty( $remote->download_url ) ? $remote->download_url : '';
-			$item->tested      = ! empty( $remote->tested ) ? $remote->tested : '';
-			$item->requires    = ! empty( $remote->requires ) ? $remote->requires : '';
-			$item->requires_php= ! empty( $remote->requires_php ) ? $remote->requires_php : '';
+			$item               = new stdClass();
+			$item->id           = $this->get_update_id();
+			$item->slug         = ! empty( $remote->slug ) ? $remote->slug : $this->directory_slug;
+			$item->plugin       = $this->plugin_slug;
+			$item->new_version  = $remote->version;
+			$item->url          = ! empty( $remote->homepage ) ? $remote->homepage : ( ! empty( $remote->download_url ) ? $remote->download_url : '' );
+			$item->package      = ! empty( $remote->download_url ) ? $remote->download_url : '';
+			$item->tested       = ! empty( $remote->tested ) ? $remote->tested : '';
+			$item->requires     = ! empty( $remote->requires ) ? $remote->requires : '';
+			$item->requires_php = ! empty( $remote->requires_php ) ? $remote->requires_php : '';
 
 			if ( ! empty( $remote->icons ) ) {
 				$item->icons = (array) $remote->icons;
@@ -193,16 +238,16 @@ class Sahajanand_Static_Search_Updater {
 			$transient->response[ $this->plugin_slug ] = $item;
 			unset( $transient->no_update[ $this->plugin_slug ] );
 		} elseif ( $remote ) {
-			$item              = new stdClass();
-			$item->id          = $this->plugin_slug;
-			$item->slug        = ! empty( $remote->slug ) ? $remote->slug : $this->directory_slug;
-			$item->plugin      = $this->plugin_slug;
-			$item->new_version = $this->version;
-			$item->url         = ! empty( $remote->homepage ) ? $remote->homepage : '';
-			$item->package     = '';
-			$item->tested      = ! empty( $remote->tested ) ? $remote->tested : '';
-			$item->requires    = ! empty( $remote->requires ) ? $remote->requires : '';
-			$item->requires_php= ! empty( $remote->requires_php ) ? $remote->requires_php : '';
+			$item               = new stdClass();
+			$item->id           = $this->get_update_id();
+			$item->slug         = ! empty( $remote->slug ) ? $remote->slug : $this->directory_slug;
+			$item->plugin       = $this->plugin_slug;
+			$item->new_version  = $this->version;
+			$item->url          = ! empty( $remote->homepage ) ? $remote->homepage : '';
+			$item->package      = '';
+			$item->tested       = ! empty( $remote->tested ) ? $remote->tested : '';
+			$item->requires     = ! empty( $remote->requires ) ? $remote->requires : '';
+			$item->requires_php = ! empty( $remote->requires_php ) ? $remote->requires_php : '';
 
 			$transient->no_update[ $this->plugin_slug ] = $item;
 			unset( $transient->response[ $this->plugin_slug ] );
@@ -325,6 +370,22 @@ class Sahajanand_Static_Search_Updater {
 		if ( $remote && ! empty( $remote->upgrade_notice ) ) {
 			echo '</p><p class="ssi-update-notice" style="margin: 5px 0 0; color: #d63638;"><strong>' . esc_html__( 'Notice:', 'sahajanand-static-search' ) . '</strong> ' . wp_kses_post( $remote->upgrade_notice );
 		}
+	}
+
+	/**
+	 * Resolve canonical update ID matching WordPress 5.8+ Update URI header.
+	 *
+	 * @return string
+	 */
+	private function get_update_id() {
+		if ( ! function_exists( 'get_file_data' ) ) {
+			return $this->update_url ? $this->update_url : $this->plugin_slug;
+		}
+		$headers = get_file_data( $this->file, array( 'UpdateURI' => 'Update URI' ) );
+		if ( ! empty( $headers['UpdateURI'] ) ) {
+			return (string) $headers['UpdateURI'];
+		}
+		return $this->update_url ? $this->update_url : $this->plugin_slug;
 	}
 
 	/**

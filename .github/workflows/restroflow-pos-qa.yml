@@ -1,0 +1,55 @@
+name: RestroFlow POS QA Pipeline
+
+on:
+  push:
+    paths:
+      - 'plugins/restroflow-pos/**'
+      - '.github/workflows/restroflow-pos-qa.yml'
+  pull_request:
+    paths:
+      - 'plugins/restroflow-pos/**'
+      - '.github/workflows/restroflow-pos-qa.yml'
+
+defaults:
+  run:
+    working-directory: plugins/restroflow-pos
+
+jobs:
+  php-qa:
+    name: PHPCS, PHPStan & Brain Monkey Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-progress --prefer-dist
+
+      - name: Run WPCS (PHPCS)
+        run: composer lint
+
+      - name: Run PHPStan (Level 6)
+        run: composer phpstan
+
+      - name: Run Unit Tests (Brain Monkey)
+        run: composer test:unit
+
+  build-assets:
+    name: Build POS, KDS & Admin Assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Node dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build POS, KDS & Admin bundles
+        run: npm run build

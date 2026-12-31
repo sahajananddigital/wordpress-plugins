@@ -1,0 +1,33 @@
+{
+	"name": "restroflow-pos",
+	"version": "1.0.0",
+	"description": "RestroFlow POS React UI (/pos/, /kds/, and Admin Settings) built with @wordpress/ui, @wordpress/theme, and @wordpress/scripts.",
+	"private": true,
+	"scripts": {
+		"build": "wp-scripts build",
+		"start": "wp-scripts start",
+		"lint:js": "wp-scripts lint-js src/app",
+		"lint:css": "wp-scripts lint-style src/app/styles",
+		"env:start": "wp-env start",
+		"env:stop": "wp-env stop",
+		"env:clean": "wp-env clean all",
+		"playground": "npx @wp-playground/cli server --auto-mount --blueprint=./blueprint.json",
+		"test:e2e": "playwright test"
+	},
+	"dependencies": {
+		"@wordpress/components": "^45.2.1",
+		"@wordpress/element": "^6.0.0",
+		"@wordpress/hooks": "^4.0.0",
+		"@wordpress/i18n": "^5.0.0",
+		"@wordpress/icons": "^10.0.0",
+		"@wordpress/theme": "^5.2.1",
+		"@wordpress/ui": "^0.29.1",
+		"qrcode": "^1.5.4"
+	},
+	"devDependencies": {
+		"@playwright/test": "^1.48.0",
+		"@wordpress/env": "^10.0.0",
+		"@wordpress/eslint-plugin": "^20.0.0",
+		"@wordpress/scripts": "^38.0.1"
+	}
+}

@@ -1,0 +1,25 @@
+# Tests and QA tooling
+tests/
+phpunit.xml.dist
+phpcs.xml.dist
+phpstan.neon.dist
+playwright.config.js
+.wp-env.json
+blueprint.json
+.eslintrc.json
+
+# Source & build metadata
+src/app/
+webpack.config.js
+package.json
+package-lock.json
+node_modules/
+composer.json
+composer.lock
+
+# Git & Docs
+.gitignore
+.distignore
+README.md
+CHANGELOG.md
+docs/
