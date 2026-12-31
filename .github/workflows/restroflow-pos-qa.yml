@@ -63,9 +63,9 @@ jobs:
 
       - name: Activate WooCommerce & RestroFlow POS
         run: |
-          npx wp-env run cli wp plugin activate woocommerce restroflow-pos
-          npx wp-env run cli wp rewrite structure '/%postname%/' --hard
-          npx wp-env run cli wp rewrite flush --hard
+          npx wp-env run tests-cli wp plugin activate woocommerce restroflow-pos
+          npx wp-env run tests-cli wp rewrite structure '/%postname%/' --hard
+          npx wp-env run tests-cli wp rewrite flush --hard
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
