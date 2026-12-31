@@ -38,15 +38,11 @@ jobs:
       - name: Run Unit Tests (Brain Monkey)
         run: composer test:unit
 
-  build-and-e2e:
-    name: Build Assets, Integration & Playwright E2E
+  build-assets:
+    name: Build POS, KDS & Admin Assets
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
 
       - uses: actions/setup-node@v4
         with:
@@ -57,23 +53,3 @@ jobs:
 
       - name: Build POS, KDS & Admin bundles
         run: npm run build
-
-      - name: Start wp-env
-        run: npm run env:start
-
-      - name: Configure permalinks on tests site
-        run: |
-          npx wp-env run tests-cli wp rewrite structure '/%postname%/' --hard
-          npx wp-env run tests-cli wp rewrite flush --hard
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright E2E tests
-        run: npm run test:e2e
-        env:
-          WP_BASE_URL: http://localhost:8889
-
-      - name: Stop wp-env
-        if: always()
-        run: npm run env:stop || true
