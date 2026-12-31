@@ -1,0 +1,18 @@
+{
+  "name": "GitSupport Engine",
+  "slug": "gitsupport-engine",
+  "author": "<a href=\"https://github.com/sahajananddigital\">Staff WordPress Engineer</a>",
+  "author_profile": "https://github.com/sahajananddigital",
+  "homepage": "https://github.com/sahajananddigital/wordpress-plugins",
+  "version": "1.0.0",
+  "download_url": "https://github.com/sahajananddigital/wordpress-plugins/releases/download/gitsupport-engine/v1.0.0/gitsupport-engine-v1.0.0.zip",
+  "requires": "5.8",
+  "tested": "6.7",
+  "requires_php": "7.4",
+  "last_updated": "2026-12-31 15:50:39",
+  "sections": {
+    "description": "Scaffold and implement core architecture for the GitSupport Engine plugin.",
+    "installation": "<ol><li>Upload the plugin files to the <code>/wp-content/plugins/gitsupport-engine</code> directory, or install via GitHub Releases.</li><li>Activate the plugin through the 'Plugins' screen in WordPress.</li></ol>",
+    "changelog": "<h4>1.0.0</h4><ul><li>Automated release of version 1.0.0.</li></ul>"
+  }
+}
