@@ -123,11 +123,20 @@ jobs:
               echo "🔍 Applying default developer file exclusions..."
               rm -rf "$BUILD_DIR/tests"
               rm -rf "$BUILD_DIR/phpunit.xml.dist"
+              rm -rf "$BUILD_DIR/phpcs.xml.dist"
+              rm -rf "$BUILD_DIR/playwright.config.js"
+              rm -rf "$BUILD_DIR/webpack.config.js"
+              rm -rf "$BUILD_DIR/package.json"
+              rm -rf "$BUILD_DIR/package-lock.json"
+              rm -rf "$BUILD_DIR/.wp-env.json"
               rm -rf "$BUILD_DIR/composer.json"
               rm -rf "$BUILD_DIR/composer.lock"
               rm -rf "$BUILD_DIR/vendor"
               rm -rf "$BUILD_DIR/.git*"
             fi
+
+            # Never ship node_modules even if a plugin's .distignore omits it
+            rm -rf "$BUILD_DIR/node_modules"
 
             # Create the release ZIP package
             cd build_dir
