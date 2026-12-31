@@ -61,9 +61,8 @@ jobs:
       - name: Start wp-env
         run: npm run env:start
 
-      - name: Activate WooCommerce & RestroFlow POS
+      - name: Configure permalinks on tests site
         run: |
-          npx wp-env run tests-cli wp plugin activate woocommerce restroflow-pos
           npx wp-env run tests-cli wp rewrite structure '/%postname%/' --hard
           npx wp-env run tests-cli wp rewrite flush --hard
 
