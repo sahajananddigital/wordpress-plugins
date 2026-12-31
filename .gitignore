@@ -7,6 +7,6 @@ Thumbs.db
 # Runtime & Build artifacts
 node_modules/
 vendor/
-
+.cache/
 # RunWield owned runtime state
 .wld/internal/

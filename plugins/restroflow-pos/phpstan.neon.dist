@@ -1,0 +1,13 @@
+parameters:
+	level: 6
+	paths:
+		- restroflow-pos.php
+		- src
+	bootstrapFiles:
+		- restroflow-pos.php
+	ignoreErrors:
+		- '#Function wc_.* not found\.#'
+		- '#Class Automattic\\WooCommerce\\.* not found\.#'
+		- '#Class Dompdf\\Dompdf not found\.#'
+	reportUnmatchedIgnoredErrors: false
+	treatPhpDocTypesAsCertain: false

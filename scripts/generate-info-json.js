@@ -139,9 +139,9 @@ const infoData = {
 	homepage: pluginUri,
 	version: version,
 	download_url: downloadUrl,
-	requires: existingData.requires || requiresWp,
-	tested: existingData.tested || testedWp,
-	requires_php: existingData.requires_php || requiresPhp,
+	requires: requiresWp || existingData.requires,
+	tested: testedWp || existingData.tested,
+	requires_php: requiresPhp || existingData.requires_php,
 	last_updated: lastUpdated,
 	sections: sections,
 };
